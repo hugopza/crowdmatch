@@ -1,0 +1,22 @@
+{
+  "name": "crowdmatch",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Motor local que compta seguidors compartits entre dos perfils i només dona per verificat el que es pot demostrar.",
+  "license": "ISC",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "typecheck": "tsc",
+    "test": "node --test --test-timeout=60000 \"tests/**/*.test.*\"",
+    "check": "npm run typecheck && npm test",
+    "demo": "node src/cli.ts",
+    "bench": "node bench/bench.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "typescript": "^7.1.2"
+  }
+}
