@@ -1,0 +1,6 @@
+[
+  { "string_list_data": [{ "value": "mostra_alfa", "timestamp": 1704067200 }] },
+  { "string_list_data": [{ "value": "mostra_beta", "timestamp": 1704153600 }] },
+  { "string_list_data": [{ "value": "mostra_gamma", "timestamp": 1704240000 }] },
+  { "string_list_data": [{ "value": "mostra_delta", "timestamp": 1704326400 }] }
+]

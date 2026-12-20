@@ -1,12 +1,30 @@
 # CrowdMatch
 
-**Avui CrowdMatch no pot comptar seguidors reals d’Instagram perquè no hi ha cap font admissible. És un motor verificat amb dades sintètiques.** [Decisió de viabilitat](docs/viabilitat.md)
+CrowdMatch compta les coincidències entre dues llistes de seguidors que aporteu. L’eina no descarrega llistes d’Instagram.
+
+## Comparar dues llistes
+
+Cada propietari ha de sol·licitar l’exportació del seu compte d’Instagram des de **Configuració → Centre de comptes → La teva informació i permisos → Descarrega la teva informació**. L’opció també pot aparèixer com a **Exporta la teva informació**. Trieu el format **JSON**, la categoria **Seguidors i seguits** i l’interval **Tot el període**. Descomprimiu el ZIP i feu servir els fitxers de seguidors, com ara `followers_1.json` i `followers_2.json`. [Ajuda oficial d’Instagram](https://srt.facebook.com/help/instagram/181231772500920/)
+
+L’exportació aporta noms d’usuari, que poden canviar i, per tant, no són identificadors estables. Guardeu aquests fitxers fora del repositori o al directori local `llistes/`, que Git ignora. Eviteu pujar cap exportació o llista real al repositori.
+
+Amb Node.js 24 o superior, podeu reproduir el cas amb els fitxers sintètics inclosos.
+
+```sh
+npm run comparar -- --sala examples/sala.json --artista examples/artista.csv
+```
+
+Passeu tots els fitxers d’una mateixa llista darrere de `--sala` o `--artista`. Repetiu `--artista` per comparar la mateixa sala amb un altre artista. Si sabeu els totals de seguidors, indiqueu-los amb `--total-sala N` i `--total-artista N` (després del grup de fitxers de l’artista corresponent).
+
+També podeu aportar fitxers de text amb un perfil per línia o CSV d’una sola columna. En un CSV amb capçalera es fa servir la primera columna reconeguda entre `username`, `usuari`, `user`, `id` i `pk`. Sense capçalera, les entrades formades només per dígits es llegeixen com a identificadors numèrics. Per indicar un nom format només per dígits, escriviu-lo amb `@`, amb l’URL del perfil o en una columna de noms. Les dues llistes han de fer servir el mateix tipus d’identificador.
+
+El recompte i els percentatges s’apliquen als perfils únics aportats. Cada percentatge es calcula sobre la llista corresponent. Les llistes poden ser incompletes o correspondre a moments diferents. Les dates mostrades són les marques temporals més recents dels registres disponibles. El tractament es fa localment en memòria i la sortida conté només xifres i avisos, sense noms de seguidors.
 
 ## Què calcula
 
 Quants seguidors d’una sala també segueixen un artista? Si `A` és el conjunt de seguidors de la sala i `B` el de l’artista, el recompte és `|A ∩ B|` i el percentatge sobre la sala és `100 × |A ∩ B| / |A|`. Si `A` és buit, el percentatge no és aplicable.
 
-## Estats del resultat
+## Estats del resultat del motor amb una font connectada
 
 - **Verificat.** Recompte exacte, percentatge quan és aplicable i interval de validesa comú. Calen dues llistes completes acreditades i sense estimacions, perfils diferents, identificadors comparables, paginació acabada sense incidències, totals exactes que quadrin amb els identificadors únics i revisions estables.
 - **Parcial.** Hi ha com a mínim una coincidència demostrable entre captures. Es dona el nombre observat, sense percentatge ni garantia de simultaneïtat. El total és desconegut.
@@ -38,7 +56,7 @@ Quan hi hagi una font admissible, implementeu [`FollowerSource`](src/types.ts) a
 
 El motor tracta els identificadors en memòria, sense escriure dades de les captures al disc ni als logs. Els resultats i els errors no exposen identificadors. El motor allibera les seves referències als identificadors en acabar, en fallar o en cancel·lar.
 
-La CLI rebutja perfils reals. Per provar-ho, feu servir `node src/cli.ts <sala> <artista>`: `npm run` reprodueix l'ordre i els noms a la consola. L’extensió de Chrome no s’ha construït. El recompte agregat directe i la comprovació membre a membre queden fora d’abast. El motor manté els conjunts en memòria i limita per defecte la lectura a 10.000 pàgines per perfil.
+La CLI rebutja les consultes directes per nom de perfil (`node src/cli.ts <sala> <artista>`) amb el codi 2. `npm run` reprodueix l’ordre i els arguments a la consola. L’extensió de Chrome no s’ha construït. El recompte agregat directe i la comprovació membre a membre queden fora d’abast. El motor manté els conjunts en memòria i limita per defecte la lectura a 10.000 pàgines per perfil. [Decisió de viabilitat](docs/viabilitat.md)
 
 ## Estructura i documents
 
@@ -51,7 +69,7 @@ La CLI rebutja perfils reals. Per provar-ho, feu servir `node src/cli.ts <sala> 
 
 - **Claude Code (Opus 5.5)** va orquestrar el treball i va prendre la decisió de viabilitat.
 - **Subagents Claude.** Fable va investigar les fonts, Opus va implementar el motor i Sonnet va fer l’auditoria i l’estudi de les extensions.
-- **Codex.** `gpt-6.3-astra` va fer la crítica del contracte i la revisió final. `gpt-6.2-sol` va fer les proves adverses, la CI i el README. Les correccions de la revisió final també són de `gpt-6.3-astra`.
+- **Codex.** `gpt-6.3-astra` va fer la crítica del contracte i la revisió final. `gpt-6.2-sol` va fer les proves adverses, la CI i el README. Les correccions de la revisió final també són de `gpt-6.3-astra`, i el mode de comparació de fitxers, de `gpt-6.2-sol`.
 
 ## Llicència
 

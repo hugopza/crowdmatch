@@ -13,6 +13,7 @@
     "test": "node --test --test-timeout=60000 \"tests/**/*.test.*\"",
     "check": "npm run typecheck && npm test",
     "demo": "node src/cli.ts",
+    "comparar": "node src/cli.ts fitxers",
     "bench": "node bench/bench.ts"
   },
   "devDependencies": {

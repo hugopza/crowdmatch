@@ -1,6 +1,8 @@
-/** Demostració amb dades sintètiques. No hi ha cap font d'Instagram connectada. */
+/** Demostració amb dades sintètiques i comparació de fitxers locals. */
 import { compareMany, type Artist, type CompareOptions } from "./engine.ts";
-import { formatResult } from "./format.ts";
+import { formatPercent, formatResult } from "./format.ts";
+import { ListError, loadLists, type LoadedList } from "./lists.ts";
+import { countShared, percentOf } from "./overlap.ts";
 import { parsePair, ProfileError } from "./profile.ts";
 import { SyntheticSource, type SyntheticOptions, type SyntheticProfile } from "./synthetic-source.ts";
 
@@ -103,10 +105,124 @@ function refuseProfiles(args: readonly string[]): void {
   process.exitCode = 2;
 }
 
+interface FileGroup {
+  readonly files: string[];
+  total?: number;
+}
+
+function parseFileArgs(args: readonly string[]): { sala: FileGroup; artists: FileGroup[] } {
+  const sala: FileGroup = { files: [] };
+  const artists: FileGroup[] = [];
+  for (let index = 0; index < args.length;) {
+    const option = args[index++];
+    if (option === "--sala" || option === "--artista") {
+      const group: FileGroup = option === "--sala" ? sala : { files: [] };
+      const start = index;
+      while (index < args.length && !args[index]!.startsWith("--")) group.files.push(args[index++]!);
+      if (index === start) throw new ListError(`Cal indicar almenys un fitxer després de ${option}.`);
+      if (option === "--artista") artists.push(group);
+    } else if (option === "--total-sala" || option === "--total-artista") {
+      const group = option === "--total-sala" ? sala : artists.at(-1);
+      if (group === undefined) throw new ListError("Indiqueu --total-artista després del grup --artista corresponent.");
+      const value = args[index++] ?? "";
+      const total = Number(value);
+      if (!/^[0-9]+$/.test(value) || !Number.isSafeInteger(total)) {
+        throw new ListError(`${option} requereix un enter no negatiu.`);
+      }
+      if (group.total !== undefined) throw new ListError(`Indiqueu ${option} una sola vegada per llista.`);
+      group.total = total;
+    } else {
+      throw new ListError("Opció desconeguda en el mode de fitxers.");
+    }
+  }
+  if (sala.files.length === 0 || artists.length === 0) {
+    throw new ListError("Cal indicar fitxers amb --sala i --artista.");
+  }
+  return { sala, artists };
+}
+
+function listSummary(label: string, list: LoadedList, total: number | undefined): string[] {
+  const lines = [
+    `${label}: ${list.rowsRead} files llegides, ${list.unique} perfils únics, ${list.duplicates} duplicats i ${list.invalid} files invàlides.`,
+  ];
+  if (total !== undefined && total !== list.unique) {
+    lines.push(`Avís per a ${label.toLowerCase()}: la llista sembla incompleta (${list.unique} perfils únics, total declarat de ${total}).`);
+  }
+  return lines;
+}
+
+function formatFileComparison(
+  sala: LoadedList, artist: LoadedList, salaTotal: number | undefined, artistTotal: number | undefined, label: string,
+): string {
+  if (sala.kind !== null && artist.kind !== null && sala.kind !== artist.kind) {
+    throw new ListError("Les dues llistes han de fer servir el mateix tipus d'identificador: noms d'usuari o identificadors numèrics.");
+  }
+  const shared = countShared(sala.ids, artist.ids);
+  const salaPercent = percentOf(shared, sala.unique);
+  const artistPercent = percentOf(shared, artist.unique);
+  const lines = [
+    ...(label === "" ? [] : [`\n${label}.`]),
+    `Recompte sobre les llistes aportades: ${shared} perfils apareixen a totes dues.`,
+    "Les llistes poden ser incompletes o correspondre a moments diferents.",
+  ];
+  if ((sala.kind ?? artist.kind) === "username") {
+    lines.push("Els canvis de nom d'usuari entre exportacions poden alterar el recompte.");
+  }
+  if (sala.latestDate !== artist.latestDate) {
+    if (sala.latestDate !== null) lines.push(`Data més recent registrada a la llista de la sala (UTC): ${sala.latestDate}.`);
+    if (artist.latestDate !== null) lines.push(`Data més recent registrada a la llista de l'artista (UTC): ${artist.latestDate}.`);
+  }
+  lines.push(
+    salaPercent === null
+      ? "Percentatge sobre la sala no aplicable. La llista és buida."
+      : `Percentatge sobre la sala: ${formatPercent(salaPercent)}.`,
+    artistPercent === null
+      ? "Percentatge sobre l'artista no aplicable. La llista és buida."
+      : `Percentatge sobre l'artista: ${formatPercent(artistPercent)}.`,
+    ...listSummary("Sala", sala, salaTotal),
+    ...listSummary("Artista", artist, artistTotal),
+  );
+  return lines.join("\n");
+}
+
+function reportFileError(error: unknown, label = ""): void {
+  const message = error instanceof ListError ? error.message : "No s'han pogut comparar les llistes.";
+  console.error(label === "" ? message : `${label}. ${message}`);
+  process.exitCode = 2;
+}
+
+async function runFileComparisons(args: readonly string[]): Promise<void> {
+  try {
+    const { sala, artists } = parseFileArgs(args);
+    const salaList = await loadLists(sala.files);
+    try {
+      for (const [index, artist] of artists.entries()) {
+        const label = artists.length > 1 ? `Artista ${index + 1}` : "";
+        try {
+          const artistList = await loadLists(artist.files);
+          try {
+            console.log(formatFileComparison(salaList, artistList, sala.total, artist.total, label));
+          } finally {
+            artistList.ids.clear();
+          }
+        } catch (error) {
+          reportFileError(error, label);
+        }
+      }
+    } finally {
+      salaList.ids.clear();
+    }
+  } catch (error) {
+    reportFileError(error);
+  }
+}
+
 const args = process.argv.slice(2);
 const [first] = args;
 if (first === undefined) {
   for (const [name, scenario] of Object.entries(SCENARIOS)) await runScenario(name, scenario);
+} else if (first === "fitxers") {
+  await runFileComparisons(args.slice(1));
 } else if (args.length === 1 && Object.hasOwn(SCENARIOS, first)) {
   await runScenario(first, SCENARIOS[first]!);
 } else {
