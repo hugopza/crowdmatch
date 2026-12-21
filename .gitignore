@@ -4,3 +4,5 @@ dist/
 *.zip
 .env*
 /llistes/
+data/
+__pycache__/

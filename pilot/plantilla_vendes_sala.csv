@@ -1,0 +1,2 @@
+event_id,ciutat,sala,data_event,dia_setmana,genere,aforament_comercial,preu_anticipada_eur,preu_taquilla_eur,artista,rol,n_artistes_cartell,data_inici_venda,entrades_d28,entrades_d14,entrades_d7,entrades_total_final,invitacions,devolucions_cancel·lacions,esdeveniment_cancelat,caixet_eur,data_pressupost_caixet,publicitat_pagada,notes
+EXEMPLE,Girona,SALA-EXEMPLE,2026-09-04,divendres,indie,200,15,18,Fanal de Glaç,cap_cartell,1,2026-08-01,10,24,38,72,5,2,no,400,2026-07-28,desconegut,EXEMPLE

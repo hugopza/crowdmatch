@@ -1,0 +1,17 @@
+event_id,ciutat,sala,data_event,dia_setmana,genere,aforament_comercial,preu_anticipada_eur,preu_taquilla_eur,artista,rol,n_artistes_cartell,data_inici_venda,entrades_d28,entrades_d14,entrades_d7,entrades_total_final,invitacions,devolucions_cancel·lacions,esdeveniment_cancelat,caixet_eur,data_pressupost_caixet,publicitat_pagada,notes
+SINT-01,Girona,SALA-SINT-01,2026-09-04,divendres,indie,200,20,24,Brúixola de Vidre,cap_cartell,1,2026-08-01,22,45,65,123,4,0,no,450,2026-07-26,si,SINTÈTIC
+SINT-02,Girona,SALA-SINT-01,2026-09-11,divendres,indie,200,15,20,Núvol de Suro,cap_cartell,1,2026-08-01,20,35,50,100,4,0,no,,,no,SINTÈTIC
+SINT-03,Girona,SALA-SINT-01,2026-09-18,divendres,indie,200,25,30,Cometa de Guix,cap_cartell,1,2026-08-01,35,54,80,140,4,0,no,,,desconegut,SINTÈTIC
+SINT-04,Girona,SALA-SINT-01,2026-09-25,divendres,indie,200,,20,Ombra de Menta,cap_cartell,1,2026-08-01,12,37,,120,4,0,no,,,desconegut,SINTÈTIC
+SINT-05,Girona,SALA-SINT-01,2026-10-02,divendres,indie,200,26,30,Satèl·lit de Fil,cap_cartell,1,2026-08-01,28,59,93,170,4,0,no,,,desconegut,SINTÈTIC
+SINT-06,Girona,SALA-SINT-01,2026-10-09,divendres,indie,200,20,24,Calidoscopi de Fusta,coprotagonista,2,2026-08-01,30,67,108,181,4,0,no,520,2026-07-24,si,SINTÈTIC
+SINT-06,Girona,SALA-SINT-01,2026-10-09,divendres,indie,200,20,24,Mosaic de Pluja,coprotagonista,2,2026-08-01,30,67,108,181,4,0,no,320,2026-07-24,si,SINTÈTIC
+SINT-07,Girona,SALA-SINT-01,2026-10-16,divendres,indie,200,20,24,Brúixola de Vidre,cap_cartell,2,2026-08-01,19,41,90,149,4,0,no,,,desconegut,SINTÈTIC
+SINT-07,Girona,SALA-SINT-01,2026-10-16,divendres,indie,200,20,24,Cordill Orbital,teloner,2,2026-08-01,19,41,90,149,4,0,no,,,desconegut,SINTÈTIC
+SINT-08,Girona,SALA-SINT-01,2026-10-23,divendres,indie,200,20,24,Mirall de Boira,cap_cartell,1,2026-08-01,5,11,18,18,0,18,si,,,desconegut,SINTÈTIC
+SINT-09,Girona,SALA-SINT-01,2026-10-30,divendres,electrònica,200,20,24,Fanal de Grava,dj_resident,1,2026-08-01,0,30,58,102,4,0,no,,,no,SINTÈTIC
+SINT-10,Girona,SALA-SINT-01,2026-10-31,dissabte,indie,200,20,24,Prisma de Sorra,cap_cartell,1,2026-08-01,4,15,26,82,4,0,no,,,desconegut,SINTÈTIC
+SINT-11,Sabadell,SALA-SINT-01,2026-11-06,divendres,indie,200,20,24,Batec de Paper,cap_cartell,1,2026-08-01,10,19,51,110,4,0,no,,,no,SINTÈTIC
+SINT-12,Barcelona,SALA-SINT-03,2026-11-13,divendres,indie,200,,,Lluna de Cartró,altres,,,,,,,,,no,,,desconegut,SINTÈTIC
+SINT-13,Girona,SALA-SINT-02,2026-11-20,divendres,indie,200,20,24,Trama de Neu,cap_cartell,1,2026-11-08,,,26,80,4,0,no,,,desconegut,SINTÈTIC
+SINT-14,Girona,SALA-SINT-02,2026-11-27,divendres,folk,100,10,14,Eco de Cendra,cap_cartell,1,2026-08-01,3,12,24,63,4,0,no,,,desconegut,SINTÈTIC
